@@ -56,12 +56,11 @@ Ask the Game Master a question about your uploaded documents. Uses RAG (Retrieva
 }
 ```
 
-**Response (400 Bad Request - No context found):**
+**Response (200 OK - Empty knowledge base):**
 ```json
 {
-  "answer": "I couldn't find relevant information about that topic in the knowledge base.",
-  "sources": [],
-  "error": "No relevant documents found"
+  "answer": "Currently ai knows nothing since nothing has been uploaded",
+  "sources": []
 }
 ```
 
@@ -232,7 +231,7 @@ Download a stored PDF document.
 | Scenario | Status | Response |
 |----------|--------|----------|
 | Missing question field | 400 | `{"error": "Invalid request", "details": [...]}` |
-| RAG pipeline not initialized | 400 | `{"answer": "I couldn't find relevant information...", "error": "No relevant documents found"}` |
+| Empty knowledge base | 200 | `{"answer": "Currently ai knows nothing since nothing has been uploaded", "sources": []}` |
 | OpenAI API error | 500 | `{"error": "Internal server error", "message": "..."}` |
 | Database error | 500 | `{"error": "Internal server error", "message": "..."}` |
 

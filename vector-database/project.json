@@ -10,6 +10,14 @@
         "cwd": "vector-database",
         "command": "docker compose --env-file ../.env -f compose.dev.yml up -d --build postgres"
       }
+    },
+    "down": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "vector-database",
+        "command": "docker compose --env-file ../.env -f compose.dev.yml down"
+      }
     }
   },
   "tags": []

@@ -6,25 +6,27 @@
   "private": true,
   "packageManager": "pnpm@10.12.4",
   "dependencies": {
-    "react": "^18.2.0",
-    "react-dom": "^18.2.0",
-    "react-router-dom": "^6.20.0",
-    "axios": "^1.6.2",
-    "typescript": "^5.3.3"
+    "axios": "^1.18.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^6.30.4",
+    "typescript": "^5.9.3"
   },
   "devDependencies": {
-    "@types/react": "^18.2.37",
-    "@types/react-dom": "^18.2.15",
-    "@types/node": "^20.10.4",
-    "vite": "^5.0.6",
-    "@vitejs/plugin-react": "^4.2.1",
-    "vitest": "^1.0.4",
-    "@testing-library/react": "^14.1.2",
-    "@testing-library/jest-dom": "^6.1.5",
-    "nx": "23.0.1"
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^14.3.1",
+    "@types/node": "^20.19.43",
+    "@types/react": "^18.3.31",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^4.7.0",
+    "nx": "23.0.1",
+    "vite": "^5.4.21",
+    "vitest": "^1.6.1"
   },
   "scripts": {
-    "dev:up:all": "nx run-many -t up"
+    "install:all": "nx run-many -t install",
+    "up:all": "nx run-many -t up",
+    "down:all": "nx run-many -t down"
   },
   "keywords": [
     "summary-buddy",
@@ -35,6 +37,5 @@
     "typescript"
   ],
   "author": "Development Team",
-  "license": "MIT",
-  "nx": {}
+  "license": "MIT"
 }

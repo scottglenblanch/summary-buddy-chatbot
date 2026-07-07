@@ -38,6 +38,14 @@
         }
       },
       "defaultConfiguration": "development"
+    },
+    "down": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "api-server",
+        "command": "docker compose --env-file ../.env -f compose.dev.yml down"
+      }
     }
   },
   "tags": []

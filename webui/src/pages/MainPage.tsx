@@ -1,9 +1,8 @@
-import React from 'react'
-import GameMasterChat from '@/components/Chat'
-import AdminPanel from '@components/AdminPanel'
+import Chat from '@/components/Chat'
+import UploaderPanel from '@components/UploaderPanel'
 import '../styles/GameMasterPage.css'
 
-export default function GameMasterPage() {
+export default function MainPage() {
   return (
     <div className="page-container">
       <header className="page-header">
@@ -15,10 +14,10 @@ export default function GameMasterPage() {
       <main className="page-content">
         <div className="page-split">
           <section className="page-split-pane chat-pane">
-            <GameMasterChat />
+            <Chat />
           </section>
           <section className="page-split-pane admin-pane">
-            <AdminPanel />
+            <UploaderPanel />
           </section>
         </div>
       </main>

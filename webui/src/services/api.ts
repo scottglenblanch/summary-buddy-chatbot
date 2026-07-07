@@ -1,8 +1,8 @@
 import axios, { AxiosInstance } from 'axios'
-import { ChatResponse, MultiUploadResponse, UploadsListResponse } from '@types/index'
+import { ChatResponse, MultiUploadResponse, UploadsListResponse } from '@/types'
 
 // Re-export shared types so components can import them from the api module
-export type { ChatResponse, RAGPipelineResponse, MultiUploadResponse, UploadsListResponse } from '@types/index'
+export type { ChatResponse, RAGPipelineResponse, MultiUploadResponse, UploadsListResponse } from '@/types'
 
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api'
 

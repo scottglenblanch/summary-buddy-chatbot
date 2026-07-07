@@ -49,6 +49,14 @@ def ask_game_master():
         pipeline = get_rag_pipeline()
         response = pipeline.ask_question(request_obj.question)
 
+        # Treat an empty knowledge base as a normal answer, not an error
+        if response.get("error") == "No relevant documents found":
+            logger.info("Knowledge base is empty; returning friendly message")
+            return jsonify({
+                "answer": "Currently ai knows nothing since nothing has been uploaded",
+                "sources": [],
+            }), 200
+
         # Check if there was an error
         if "error" in response and response["error"]:
             logger.warning(f"RAG pipeline error: {response['error']}")

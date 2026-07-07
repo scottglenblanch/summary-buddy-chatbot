@@ -2,7 +2,7 @@ import React, { useState, useRef, useEffect, useCallback } from 'react'
 import { downloadUpload, listUploads, uploadDocuments } from '@services/api'
 import '../styles/AdminPanel.css'
 
-export default function AdminPanel() {
+export default function UploaderPanel() {
 
   const [uploadLoading, setUploadLoading] = useState(false)
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])

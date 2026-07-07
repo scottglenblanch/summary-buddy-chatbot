@@ -10,6 +10,14 @@
         "cwd": "file-storage",
         "command": "docker compose --env-file ../.env -f compose.dev.yml up -d --build minio"
       }
+    },
+    "down": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "file-storage",
+        "command": "docker compose --env-file ../.env -f compose.dev.yml down"
+      }
     }
   },
   "tags": []
