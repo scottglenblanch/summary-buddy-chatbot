@@ -99,7 +99,7 @@
   background: white;
   border: 1px solid var(--border-color);
   border-radius: 0.5rem;
-  hover: background 0.3s ease;
+  transition: background 0.3s ease;
 }
 
 .history-item:hover {
@@ -163,6 +163,13 @@
   font-weight: 600;
   color: var(--primary-color);
   font-size: 1rem;
+}
+
+.answer-title {
+  font-weight: 600;
+  color: var(--primary-color);
+  font-size: 1rem;
+  margin: 0;
 }
 
 .question-section textarea {
@@ -384,7 +391,5 @@
     align-self: flex-end;
     margin-left: 0;
     margin-top: 0.5rem;
-  }
-}
   }
 }

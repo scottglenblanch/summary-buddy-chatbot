@@ -14,12 +14,45 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from app.services.rag_pipeline import get_rag_pipeline
 from app.services.storage import StorageService
+from app.services.web_crawler import WebCrawler
 
 logger = logging.getLogger(__name__)
 admin_bp = Blueprint("admin", __name__, url_prefix="/admin")
 
 # File types accepted for upload
 ALLOWED_EXTENSIONS = {".pdf", ".txt"}
+
+
+def _aggregate_results(results):
+    """Build aggregate multi-file response payload."""
+    succeeded = [r for r in results if r.get("status") == "completed"]
+    failed = [r for r in results if r.get("status") != "completed"]
+    total_chunks = sum(r.get("chunks_created", 0) or 0 for r in succeeded)
+    total_text_files = sum(r.get("text_files_created", 0) or 0 for r in succeeded)
+
+    if not failed:
+        overall = "completed"
+    elif succeeded:
+        overall = "partial"
+    else:
+        overall = "failed"
+
+    response = {
+        "status": overall,
+        "files_total": len(results),
+        "files_succeeded": len(succeeded),
+        "files_failed": len(failed),
+        "chunks_created": total_chunks,
+        "text_files_created": total_text_files,
+        "results": results,
+        "message": (
+            f"Processed {len(succeeded)} of {len(results)} file(s): "
+            f"added {total_chunks} chunks and created "
+            f"{total_text_files} text file(s)."
+        )
+    }
+    status_code = 200 if overall in ("completed", "partial") else 400
+    return response, status_code
 
 
 @admin_bp.route("/upload-document", methods=["POST"])
@@ -89,34 +122,7 @@ def upload_document():
                     except OSError:
                         pass
 
-        succeeded = [r for r in results if r.get("status") == "completed"]
-        failed = [r for r in results if r.get("status") != "completed"]
-        total_chunks = sum(r.get("chunks_created", 0) or 0 for r in succeeded)
-        total_text_files = sum(r.get("text_files_created", 0) or 0 for r in succeeded)
-
-        if not failed:
-            overall = "completed"
-        elif succeeded:
-            overall = "partial"
-        else:
-            overall = "failed"
-
-        response = {
-            "status": overall,
-            "files_total": len(results),
-            "files_succeeded": len(succeeded),
-            "files_failed": len(failed),
-            "chunks_created": total_chunks,
-            "text_files_created": total_text_files,
-            "results": results,
-            "message": (
-                f"Processed {len(succeeded)} of {len(results)} file(s): "
-                f"added {total_chunks} chunks and created "
-                f"{total_text_files} text file(s)."
-            )
-        }
-
-        status_code = 200 if overall in ("completed", "partial") else 400
+        response, status_code = _aggregate_results(results)
         return jsonify(response), status_code
 
     except RequestEntityTooLarge:
@@ -127,6 +133,90 @@ def upload_document():
         return jsonify({
             "status": "failed",
             "error": "Document upload failed",
+            "message": str(e)
+        }), 500
+
+
+@admin_bp.route("/crawl-documentation", methods=["POST"])
+def crawl_documentation():
+    """
+    Crawl documentation pages from a URL and ingest each page as HTML.
+
+    Request JSON:
+    {
+        "url": "https://docs.example.com/start",
+        "max_pages": 50  # optional, capped at 50
+    }
+    """
+    try:
+        payload = request.get_json(silent=True) or {}
+        root_url = (payload.get("url") or "").strip()
+        max_pages = payload.get("max_pages", 50)
+
+        if not root_url:
+            return jsonify({
+                "status": "failed",
+                "error": "A URL is required"
+            }), 400
+
+        crawler = WebCrawler()
+        crawled_pages = crawler.crawl(root_url, max_pages=max_pages)
+        if not crawled_pages:
+            return jsonify({
+                "status": "failed",
+                "error": "No HTML pages were discovered from the provided URL"
+            }), 400
+
+        pipeline = get_rag_pipeline()
+        results = []
+
+        for page in crawled_pages:
+            page_url = page["url"]
+            html = page["html"]
+            temp_path = None
+
+            try:
+                with tempfile.NamedTemporaryFile(delete=False, suffix=".html", mode="w", encoding="utf-8") as tmp:
+                    tmp.write(html)
+                    temp_path = tmp.name
+
+                result = pipeline.process_upload(
+                    temp_path,
+                    page_url,
+                    forced_extension=".html"
+                )
+                results.append(result)
+            except Exception as e:
+                logger.error(f"Failed to process crawled page {page_url}: {e}", exc_info=True)
+                results.append({
+                    "status": "failed",
+                    "filename": page_url,
+                    "error": str(e),
+                    "message": f"Failed to process crawled page {page_url}: {e}"
+                })
+            finally:
+                if temp_path:
+                    try:
+                        os.unlink(temp_path)
+                    except OSError:
+                        pass
+
+        response, status_code = _aggregate_results(results)
+        response["root_url"] = root_url
+        response["pages_crawled"] = len(crawled_pages)
+        response["max_pages"] = min(max(1, int(max_pages or 50)), 50)
+
+        return jsonify(response), status_code
+    except ValueError as e:
+        return jsonify({
+            "status": "failed",
+            "error": str(e)
+        }), 400
+    except Exception as e:
+        logger.error(f"Failed to crawl documentation URL: {e}", exc_info=True)
+        return jsonify({
+            "status": "failed",
+            "error": "Documentation crawl failed",
             "message": str(e)
         }), 500
 

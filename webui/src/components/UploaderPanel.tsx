@@ -1,10 +1,12 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react'
-import { downloadUpload, listUploads, uploadDocuments } from '@services/api'
+import { crawlDocumentationUrl, downloadUpload, listUploads, uploadDocuments } from '@services/api'
 import '../styles/AdminPanel.css'
 
 export default function UploaderPanel() {
 
   const [uploadLoading, setUploadLoading] = useState(false)
+  const [crawlLoading, setCrawlLoading] = useState(false)
+  const [crawlUrl, setCrawlUrl] = useState('')
   const [selectedFiles, setSelectedFiles] = useState<File[]>([])
   const [uploadedFiles, setUploadedFiles] = useState<string[]>([])
   const [filesLoading, setFilesLoading] = useState(false)
@@ -74,6 +76,50 @@ export default function UploaderPanel() {
     }
   }
 
+  const handleCrawlUrl = async () => {
+    const candidate = crawlUrl.trim()
+    if (!candidate) {
+      setError('Please enter a documentation URL to crawl.')
+      return
+    }
+
+    try {
+      const parsed = new URL(candidate)
+      if (!['http:', 'https:'].includes(parsed.protocol)) {
+        setError('URL must start with http:// or https://')
+        return
+      }
+    } catch {
+      setError('Please enter a valid URL.')
+      return
+    }
+
+    setError('')
+    setSuccess('')
+    setCrawlLoading(true)
+
+    try {
+      const response = await crawlDocumentationUrl(candidate, 50)
+
+      if (response.status === 'failed') {
+        setError(`❌ Crawl failed: ${response.message || response.error || 'Unknown error'}`)
+      } else {
+        const prefix = response.status === 'partial' ? '⚠️' : '✅'
+        setSuccess(
+          `${prefix} Crawled and processed ${response.files_succeeded}/${response.files_total} page(s): added ` +
+            `${response.chunks_created ?? '?'} chunks and created ` +
+            `${response.text_files_created ?? '?'} text file(s).`
+        )
+      }
+
+      await refreshUploadedFiles()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to crawl documentation URL')
+    } finally {
+      setCrawlLoading(false)
+    }
+  }
+
   const handleDownload = async (filename: string) => {
     setError('')
     setDownloadingFile(filename)
@@ -90,6 +136,27 @@ export default function UploaderPanel() {
     <div className="admin-panel">
       <div className="admin-controls">
         <section className="control-section">
+          <div className="url-crawl-block">
+            <label htmlFor="docs-url-input" className="input-label">Documentation URL</label>
+            <input
+              id="docs-url-input"
+              type="url"
+              placeholder="https://docs.example.com"
+              value={crawlUrl}
+              onChange={(event) => setCrawlUrl(event.target.value)}
+              disabled={crawlLoading || uploadLoading}
+              aria-label="Documentation URL"
+              title="Documentation URL"
+            />
+            <button
+              onClick={handleCrawlUrl}
+              disabled={crawlLoading || uploadLoading || !crawlUrl.trim()}
+              className="admin-button secondary"
+            >
+              {crawlLoading ? '⏳ Crawling & processing...' : '🕷️ Crawl URL & Process'}
+            </button>
+          </div>
+
           <h2>📤 Upload Documents</h2>
           <p>Upload one or more <strong>.pdf</strong> or <strong>.txt</strong> files to add to the knowledge base.</p>
           <p className="help-text">
@@ -122,7 +189,7 @@ export default function UploaderPanel() {
 
           <button
             onClick={handleUpload}
-            disabled={uploadLoading || selectedFiles.length === 0}
+            disabled={uploadLoading || crawlLoading || selectedFiles.length === 0}
             className="admin-button primary"
           >
             {uploadLoading ? '⏳ Uploading & processing...' : '📤 Upload & Process'}

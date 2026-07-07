@@ -6,14 +6,12 @@ interface ConversationMessage {
   id: string
   question: string
   answer: string
-  sources: string[]
   timestamp: Date
 }
 
 export default function SummaryBuddyChat() {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
-  const [sources, setSources] = useState<string[]>([])
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const [conversationId, setConversationId] = useState<string | null>(null)
@@ -38,14 +36,12 @@ export default function SummaryBuddyChat() {
     setLoading(true)
     setError('')
     setAnswer('')
-    setSources([])
 
     try {
       const response: ChatResponse = await askAiSummaryBuddy(question)
       
       if (response.answer) {
         setAnswer(response.answer)
-        setSources(response.sources || [])
         setConversationId(response.conversation_id || null)
 
         // Add to conversation history
@@ -55,7 +51,6 @@ export default function SummaryBuddyChat() {
             id: response.conversation_id || `local-${Date.now()}`,
             question: question,
             answer: response.answer,
-            sources: response.sources || [],
             timestamp: new Date(),
           },
         ])
@@ -66,13 +61,12 @@ export default function SummaryBuddyChat() {
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to get response')
       setAnswer('')
-      setSources([])
     } finally {
       setLoading(false)
     }
   }
 
-  const handleKeyPress = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent) => {
     if (e.key === 'Enter' && e.ctrlKey) {
       handleAsk()
     }
@@ -81,7 +75,6 @@ export default function SummaryBuddyChat() {
   const clearConversation = () => {
     setQuestion('')
     setAnswer('')
-    setSources([])
     setError('')
     setConversationId(null)
   }
@@ -93,7 +86,6 @@ export default function SummaryBuddyChat() {
   const loadConversation = (conv: ConversationMessage) => {
     setQuestion(conv.question)
     setAnswer(conv.answer)
-    setSources(conv.sources)
     setConversationId(conv.id)
     setShowHistory(false)
   }
@@ -157,7 +149,7 @@ export default function SummaryBuddyChat() {
             id="question-input"
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
-            onKeyPress={handleKeyPress}
+            onKeyDown={handleKeyDown}
             placeholder="Ask the Summary Buddy anything about your documents... (Ctrl+Enter to send)"
             disabled={loading}
             rows={4}
@@ -202,24 +194,10 @@ export default function SummaryBuddyChat() {
 
         {answer && (
           <div className="answer-section">
-            <label>Summary Buddy's Response:</label>
+            <p className="answer-title">Summary Buddy's Response:</p>
             <div className="answer-box">
               {answer}
             </div>
-
-            {sources && sources.length > 0 && (
-              <div className="sources-section">
-                <label>📚 Sources:</label>
-                <div className="sources-list">
-                  {sources.map((source, idx) => (
-                    <div key={idx} className="source-item">
-                      <span className="source-number">{idx + 1}</span>
-                      <span className="source-text">{source}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
 
             {conversationId && (
               <p className="conversation-id">

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 import logging
 from datetime import datetime
+from bs4 import BeautifulSoup
 
 from app.services.storage import StorageService
 from app.services.pdf_processor import PDFProcessor
@@ -39,7 +40,17 @@ class RAGPipeline:
         self.text_file_max_chars = int(os.environ.get("TEXT_FILE_MAX_CHARS", 50000))
 
         # Supported upload extensions
-        self.allowed_extensions = {".pdf", ".txt"}
+        self.allowed_extensions = {".pdf", ".txt", ".html"}
+
+    @staticmethod
+    def _extract_text_from_html(content: str) -> str:
+        """Extract readable text from HTML while ignoring scripts/styles."""
+        soup = BeautifulSoup(content, "html.parser")
+
+        for element in soup(["script", "style", "noscript"]):
+            element.decompose()
+
+        return soup.get_text(separator="\n", strip=True)
     
     @staticmethod
     def _sanitize_base_name(filename: str) -> str:
@@ -89,7 +100,12 @@ class RAGPipeline:
         flush()
         return [seg for seg in segments if seg.strip()]
 
-    def process_upload(self, file_path: str, original_filename: str) -> Dict[str, any]:
+    def process_upload(
+        self,
+        file_path: str,
+        original_filename: str,
+        forced_extension: Optional[str] = None,
+    ) -> Dict[str, any]:
         """
         Process an uploaded document (``.pdf`` or ``.txt``):
 
@@ -114,11 +130,11 @@ class RAGPipeline:
         db.session.commit()
 
         try:
-            ext = Path(original_filename).suffix.lower()
+            ext = (forced_extension or Path(original_filename).suffix).lower()
             if ext not in self.allowed_extensions:
                 raise Exception(
                     f"Unsupported file type '{ext or 'unknown'}'. "
-                    f"Only .pdf and .txt files are allowed."
+                    f"Only .pdf, .txt, and .html files are allowed."
                 )
 
             base_name = self._sanitize_base_name(original_filename)
@@ -152,10 +168,15 @@ class RAGPipeline:
                         "source": original_filename
                     })
 
-            else:  # .txt
+            else:  # .txt or .html
                 content = Path(file_path).read_text(encoding="utf-8", errors="ignore")
                 if not content.strip():
-                    raise Exception("The uploaded text file is empty")
+                    raise Exception("The uploaded file is empty")
+
+                if ext == ".html":
+                    content = self._extract_text_from_html(content)
+                    if not content.strip():
+                        raise Exception("No readable text could be extracted from the HTML page")
 
                 segments = self._split_text_into_segments(content)
                 multiple = len(segments) > 1

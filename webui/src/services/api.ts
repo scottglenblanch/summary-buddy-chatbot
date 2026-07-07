@@ -62,6 +62,35 @@ export async function uploadDocuments(files: File[]): Promise<MultiUploadRespons
 }
 
 /**
+ * Crawl a documentation site URL (same-domain, up to 50 pages) and ingest
+ * each discovered HTML page into the knowledge base.
+ * @param url - Root documentation URL
+ * @param maxPages - Maximum number of pages to crawl (capped at 50 by backend)
+ */
+export async function crawlDocumentationUrl(
+  url: string,
+  maxPages: number = 50
+): Promise<MultiUploadResponse> {
+  try {
+    const response = await api.post<MultiUploadResponse>('/admin/crawl-documentation', {
+      url,
+      max_pages: maxPages,
+    })
+    return response.data
+  } catch (error) {
+    const backendMessage =
+      axios.isAxiosError(error) &&
+      (error.response?.data?.message || error.response?.data?.error)
+    throw new Error(
+      backendMessage ||
+        (error instanceof Error
+          ? error.message
+          : 'Failed to crawl documentation URL')
+    )
+  }
+}
+
+/**
  * Get the current status of the RAG pipeline
  * @returns Promise containing pipeline status
  */
@@ -112,7 +141,7 @@ export async function downloadUpload(filename: string): Promise<void> {
     link.setAttribute('download', filename)
     document.body.appendChild(link)
     link.click()
-    link.parentNode?.removeChild(link)
+    link.remove()
     window.URL.revokeObjectURL(url)
   } catch (error) {
     throw new Error(
@@ -138,7 +167,7 @@ export async function downloadPDF(): Promise<void> {
     link.setAttribute('download', 'document.pdf')
     document.body.appendChild(link)
     link.click()
-    link.parentNode?.removeChild(link)
+    link.remove()
     window.URL.revokeObjectURL(url)
   } catch (error) {
     throw new Error(

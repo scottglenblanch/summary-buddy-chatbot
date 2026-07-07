@@ -45,12 +45,12 @@ webui/
 │   ├── App.tsx                 # Main app component with routing
 │   ├── index.tsx               # React entry point
 │   ├── components/
-│   │   ├── SummaryBuddyChat.tsx # Enhanced chat UI component
+│   │   ├── Chat.tsx # Enhanced chat UI component
 │   │   │                        # Features: history, sources, loading states
 │   │   └── AdminPanel.tsx      # Enhanced admin controls component
 │   │                            # Features: status monitoring, pipeline control
 │   ├── pages/
-│   │   └── SummaryBuddyPage.tsx # Combined Chat + Admin page with header & footer
+│   │   └── MainPage.tsx # Combined Chat + Admin page with header & footer
 │   ├── services/
 │   │   └── api.ts             # API client with all endpoints
 │   ├── types/
@@ -137,13 +137,13 @@ VITE_API_BASE_URL=http://localhost:5000/api
 
 | Route | Component | Purpose |
 |-------|-----------|---------|
-| `/` | SummaryBuddyPage | Default route to the Summary Buddy page |
-| `/summary-buddy-chatbot` | SummaryBuddyPage | Chat with the Summary Buddy and access admin controls |
+| `/` | MainPage | Default route to the Summary Buddy page |
+| `/summary-buddy-chatbot` | MainPage | Chat with the Summary Buddy and access admin controls |
 
 ## Components
 
 ### SummaryBuddyChat
-**File**: `src/components/SummaryBuddyChat.tsx`
+**File**: `src/components/Chat.tsx`
 
 Features:
 - Question input with Ctrl+Enter shortcut
@@ -193,7 +193,7 @@ All API calls go through `src/services/api.ts` using Axios:
 
 ```typescript
 // Ask a question
-askSummaryBuddy(question: string) → ChatResponse
+askAiSummaryBuddy(question: string) → ChatResponse
 
 // Run RAG pipeline
 runRAGPipeline() → RAGPipelineResponse

@@ -7,6 +7,8 @@ Uses S3-compatible object storage (Amazon S3 in AWS, a MinIO container locally).
 import os
 from typing import Optional, List
 import logging
+from urllib.parse import urlparse
+from urllib.parse import quote, unquote
 
 import boto3
 
@@ -49,6 +51,21 @@ class StorageService:
             except Exception as e:
                 logger.warning(f"Could not ensure bucket '{self.bucket}' exists: {e}")
 
+    @staticmethod
+    def _encode_upload_filename(filename: str) -> str:
+        """Encode URL-style names so they are safe and reversible in object keys."""
+        parsed = urlparse(filename)
+        if parsed.scheme in {"http", "https"} and parsed.netloc:
+            return f"url__{quote(filename, safe='')}"
+        return filename
+
+    @staticmethod
+    def _decode_upload_filename(filename: str) -> str:
+        """Decode previously encoded upload names back to their display form."""
+        if filename.startswith("url__"):
+            return unquote(filename[len("url__"):])
+        return filename
+
     def save_upload(self, filename: str, data: bytes) -> Optional[str]:
         """
         Persist an original uploaded file (PDF or TXT) to storage.
@@ -61,7 +78,8 @@ class StorageService:
             The storage location (S3 URI or local path), or None on failure.
         """
         try:
-            key = f"{self.uploads_prefix}{filename}"
+            encoded_name = self._encode_upload_filename(filename)
+            key = f"{self.uploads_prefix}{encoded_name}"
             self.s3_client.put_object(Bucket=self.bucket, Key=key, Body=data)
             return f"s3://{self.bucket}/{key}"
         except Exception as e:
@@ -71,8 +89,9 @@ class StorageService:
     def read_upload_bytes(self, filename: str) -> Optional[bytes]:
         """Read an original uploaded file's bytes from storage."""
         try:
+            encoded_name = self._encode_upload_filename(filename)
             response = self.s3_client.get_object(
-                Bucket=self.bucket, Key=f"{self.uploads_prefix}{filename}"
+                Bucket=self.bucket, Key=f"{self.uploads_prefix}{encoded_name}"
             )
             return response["Body"].read()
         except Exception as e:
@@ -86,7 +105,9 @@ class StorageService:
                 Bucket=self.bucket, Prefix=self.uploads_prefix
             )
             return [
-                obj["Key"].replace(self.uploads_prefix, "")
+                self._decode_upload_filename(
+                    obj["Key"].replace(self.uploads_prefix, "")
+                )
                 for obj in response.get("Contents", [])
                 if obj["Key"] != self.uploads_prefix
             ]
