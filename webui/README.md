@@ -4,7 +4,7 @@ React + TypeScript frontend for the Summary Buddy Chatbot with RAG capabilities.
 
 ## Features
 
-### 🎮 Game Master Page (`/game-master-chatbot`)
+### 🎮 Summary Buddy Page (`/summary-buddy-chatbot`)
 A single page with two side-by-side sections:
 
 **Chat (left)**
@@ -45,20 +45,20 @@ webui/
 │   ├── App.tsx                 # Main app component with routing
 │   ├── index.tsx               # React entry point
 │   ├── components/
-│   │   ├── GameMasterChat.tsx # Enhanced chat UI component
+│   │   ├── SummaryBuddyChat.tsx # Enhanced chat UI component
 │   │   │                        # Features: history, sources, loading states
 │   │   └── AdminPanel.tsx      # Enhanced admin controls component
 │   │                            # Features: status monitoring, pipeline control
 │   ├── pages/
-│   │   └── GameMasterPage.tsx # Combined Chat + Admin page with header & footer
+│   │   └── SummaryBuddyPage.tsx # Combined Chat + Admin page with header & footer
 │   ├── services/
 │   │   └── api.ts             # API client with all endpoints
 │   ├── types/
 │   │   └── index.ts           # TypeScript type definitions
 │   └── styles/
 │       ├── App.css            # Global styles & CSS variables
-│       ├── GameMasterPage.css # Page layout & split-pane styles
-│       ├── GameMasterChat.css # Chat component (150+ lines)
+│       ├── SummaryBuddyPage.css # Page layout & split-pane styles
+│       ├── SummaryBuddyChat.css # Chat component (150+ lines)
 │       └── AdminPanel.css     # Admin component (200+ lines)
 ├── vite.config.ts              # Vite configuration
 ├── tsconfig.json               # TypeScript configuration
@@ -137,13 +137,13 @@ VITE_API_BASE_URL=http://localhost:5000/api
 
 | Route | Component | Purpose |
 |-------|-----------|---------|
-| `/` | GameMasterPage | Default route to the Game Master page |
-| `/game-master-chatbot` | GameMasterPage | Chat with the Game Master and access admin controls |
+| `/` | SummaryBuddyPage | Default route to the Summary Buddy page |
+| `/summary-buddy-chatbot` | SummaryBuddyPage | Chat with the Summary Buddy and access admin controls |
 
 ## Components
 
-### GameMasterChat
-**File**: `src/components/GameMasterChat.tsx`
+### SummaryBuddyChat
+**File**: `src/components/SummaryBuddyChat.tsx`
 
 Features:
 - Question input with Ctrl+Enter shortcut
@@ -193,7 +193,7 @@ All API calls go through `src/services/api.ts` using Axios:
 
 ```typescript
 // Ask a question
-askGameMaster(question: string) → ChatResponse
+askSummaryBuddy(question: string) → ChatResponse
 
 // Run RAG pipeline
 runRAGPipeline() → RAGPipelineResponse
@@ -212,13 +212,13 @@ downloadPDF() → void (triggers download)
   - Colors: primary, secondary, success, error, warning
   - Spacing, shadows, transitions
   
-- **Page layout** in `GameMasterPage.css`:
+- **Page layout** in `SummaryBuddyPage.css`:
   - Header
   - Responsive two-column (Chat | Admin) content area that collapses on small screens
   - Footer
 
 - **Component styles**:
-  - `GameMasterChat.css` (150+ lines): Chat UI, history, sources
+  - `SummaryBuddyChat.css` (150+ lines): Chat UI, history, sources
   - `AdminPanel.css` (200+ lines): Controls, status cards, monitoring
 
 ### Responsive Design
@@ -364,12 +364,12 @@ pnpm lint
 
 ## Features
 
-### Game Master Page (`/game-master-chatbot`)
+### Summary Buddy Page (`/summary-buddy-chatbot`)
 A single page split into two side-by-side sections.
 
 **Chat (left)**
 - Text area to ask questions
-- Read-only text area displaying Game Master responses
+- Read-only text area displaying Summary Buddy responses
 - Sources attribution
 - Conversation history tracking
 - Error handling and loading states

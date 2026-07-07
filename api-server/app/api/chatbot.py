@@ -1,5 +1,5 @@
 """
-Chatbot endpoints - Ask questions to the Game Master
+Chatbot endpoints - Ask questions to the Summary Buddy
 """
 
 from flask import Blueprint, request, jsonify
@@ -27,7 +27,7 @@ class AskQuestionRequest(BaseModel):
 @chatbot_bp.route("/ask-ai-summary-buddy", methods=["POST"])
 def ask_game_master():
     """
-    Ask the Game Master a question powered by RAG
+    Ask the Summary Buddy a question powered by RAG
     
     Expected JSON body:
     {
@@ -36,7 +36,7 @@ def ask_game_master():
     
     Returns:
     {
-        "answer": "Response from the Game Master",
+        "answer": "Response from the Summary Buddy",
         "sources": ["source1", "source2"],
         "conversation_id": "uuid"
     }

@@ -1,0 +1,12 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "start everything",
+            "type": "node-terminal",
+            "request": "launch",
+            "command": "nx run-many -t up",
+            "cwd": "${workspaceFolder}"
+        }
+    ]
+}

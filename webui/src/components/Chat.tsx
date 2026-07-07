@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import { askAiSummaryBuddy, ChatResponse } from '@services/api'
-import '../styles/GameMasterChat.css'
+import '../styles/SummaryBuddyChat.css'
 
 interface ConversationMessage {
   id: string
@@ -10,7 +10,7 @@ interface ConversationMessage {
   timestamp: Date
 }
 
-export default function GameMasterChat() {
+export default function SummaryBuddyChat() {
   const [question, setQuestion] = useState('')
   const [answer, setAnswer] = useState('')
   const [sources, setSources] = useState<string[]>([])
@@ -158,7 +158,7 @@ export default function GameMasterChat() {
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             onKeyPress={handleKeyPress}
-            placeholder="Ask the Game Master anything about your documents... (Ctrl+Enter to send)"
+            placeholder="Ask the Summary Buddy anything about your documents... (Ctrl+Enter to send)"
             disabled={loading}
             rows={4}
           />
@@ -202,7 +202,7 @@ export default function GameMasterChat() {
 
         {answer && (
           <div className="answer-section">
-            <label>Game Master's Response:</label>
+            <label>Summary Buddy's Response:</label>
             <div className="answer-box">
               {answer}
             </div>

@@ -1,6 +1,6 @@
 import Chat from '@/components/Chat'
 import UploaderPanel from '@components/UploaderPanel'
-import '../styles/GameMasterPage.css'
+import '../styles/SummaryBuddyPage.css'
 
 export default function MainPage() {
   return (

@@ -9,7 +9,7 @@ The Summary Buddy Chatbot uses **PostgreSQL** as its primary database with **SQL
 ### Tables
 
 #### `conversations`
-Stores all conversation history between users and the Game Master.
+Stores all conversation history between users and the Summary Buddy.
 
 ```sql
 CREATE TABLE conversations (
@@ -27,7 +27,7 @@ CREATE INDEX ix_conversations_created_at ON conversations(created_at);
 **Columns:**
 - `id`: Unique identifier (UUID v4)
 - `question`: User's question
-- `answer`: Game Master's response
+- `answer`: Summary Buddy's response
 - `sources`: JSON array of source references from the PDF
 - `created_at`: Timestamp when conversation was created
 - `updated_at`: Timestamp when conversation was last updated

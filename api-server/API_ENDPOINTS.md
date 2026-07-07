@@ -27,7 +27,7 @@ Check if the backend service is running.
 
 ### POST /ask-ai-summary-buddy
 
-Ask the Game Master a question about your uploaded documents. Uses RAG (Retrieval-Augmented Generation) to provide context-aware answers.
+Ask the Summary Buddy a question about your uploaded documents. Uses RAG (Retrieval-Augmented Generation) to provide context-aware answers.
 
 **Request:**
 ```json

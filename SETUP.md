@@ -91,7 +91,7 @@ After running the setup script, the following services are available:
 
 | Service | URL | Purpose |
 |---------|-----|---------|
-| Frontend | http://localhost:3000 | React UI (Game Master chat, Admin panel) |
+| Frontend | http://localhost:3000 | React UI (Summary Buddy chat, Admin panel) |
 | Backend API | http://localhost:5000/api | Flask REST API |
 | Database | localhost:5432 | PostgreSQL database |
 
@@ -200,7 +200,7 @@ docker-compose -f docker-compose.dev.yml restart backend
 
 3. **Test the chatbot**:
    - Ask a question in the chat interface
-   - Watch real-time responses from the Game Master
+   - Watch real-time responses from the Summary Buddy
 
 4. **Manage RAG pipeline**:
    - Visit the admin panel

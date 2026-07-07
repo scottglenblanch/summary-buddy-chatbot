@@ -44,7 +44,7 @@ class LLMService:
         try:
             if system_prompt is None:
                 system_prompt = (
-                    "You are a helpful Game Master for a role-playing game. "
+                    "You are a helpful Summary Buddy for a role-playing game. "
                     "Answer questions based on the provided context from the knowledge base. "
                     "If the context doesn't contain the answer, say so. "
                     "Be concise and maintain the tone of a fantasy game master."

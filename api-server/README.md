@@ -81,7 +81,7 @@ docker-compose up backend
 
 ### Chat
 - **POST** `/api/ask-ai-summary-buddy`
-  - Ask the Game Master a question
+  - Ask the Summary Buddy a question
   - Request: `{ "question": "Your question" }`
   - Response: `{ "answer": "...", "sources": [...], "conversation_id": "..." }`
 

@@ -6,9 +6,9 @@ function App() {
   return (
     <Router>
       <Routes>
-        <Route path="/game-master-chatbot" element={<MainPage />} />
+        <Route path="/summary-buddy-chatbot" element={<MainPage />} />
         <Route path="/" element={<MainPage />} />
-        <Route path="*" element={<Navigate to="/game-master-chatbot" replace />} />
+        <Route path="*" element={<Navigate to="/summary-buddy-chatbot" replace />} />
       </Routes>
     </Router>
   )

@@ -10,7 +10,7 @@ graph TB
 
     subgraph "Frontend - React/TypeScript"
         direction TB
-        GameUI["Game Master Chat<br/>/game-master-chatbot"]
+        GameUI["Summary Buddy Chat<br/>/summary-buddy-chatbot"]
         AdminUI["Admin Panel<br/>/admin"]
     end
 
@@ -232,7 +232,7 @@ nx run backend:test                  # Custom Python tests
 
 ### Frontend Layer
 - **React + TypeScript**: Type-safe UI components
-- **Game Master Chat** (`/game-master-chatbot`): Main chat interface
+- **Summary Buddy Chat** (`/summary-buddy-chatbot`): Main chat interface
 - **Admin Panel** (`/admin`): Administrative controls
 
 ### API Layer (Flask Backend)
@@ -293,7 +293,7 @@ Coordinates the entire retrieval-augmented generation workflow:
 ## Data Flow
 
 ### Chat Request Flow
-1. User enters question in Game Master Chat
+1. User enters question in Summary Buddy Chat
 2. Frontend sends POST to `/api/ask-ai-summary-buddy`
 3. Backend RAG pipeline retrieves similar documents from pgvector
 4. LLM generates answer with retrieved context
