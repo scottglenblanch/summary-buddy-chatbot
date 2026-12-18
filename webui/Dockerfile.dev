@@ -1,14 +1,14 @@
 # Development build stage
-FROM node:20-alpine AS dev-builder
+FROM node:26-alpine AS dev-builder
 
 WORKDIR /app
 
 # Copy package files
-COPY package.json ./
+COPY package.json pnpm-workspace.yaml ./
 COPY tsconfig.json tsconfig.node.json ./
 
 # Install dependencies with pnpm
-RUN corepack enable && pnpm install --no-frozen-lockfile
+RUN npm install -g pnpm@12.30.1 && pnpm install --no-frozen-lockfile
 
 # Copy source code
 COPY src ./src
