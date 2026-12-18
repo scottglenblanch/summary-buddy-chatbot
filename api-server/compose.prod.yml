@@ -5,6 +5,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      additional_contexts:
+        ai-models: ../ai-models
     container_name: summary-buddy-backend
     env_file:
       - ../.env

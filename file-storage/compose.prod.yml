@@ -3,7 +3,8 @@
 # In AWS this is replaced by a real S3 bucket.
 services:
   minio:
-    image: minio/minio:latest
+    # MinIO no longer publishes free images on Docker Hub; Chainguard maintains a free build.
+    image: cgr.dev/chainguard/minio:latest
     container_name: summary-buddy-minio
     command: server /data --console-address ":9001"
     environment:
@@ -15,7 +16,7 @@ services:
     volumes:
       - minio_data:/data
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: ["CMD", "mc", "ready", "local"]
       interval: 10s
       timeout: 5s
       retries: 5

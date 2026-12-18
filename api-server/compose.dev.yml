@@ -5,6 +5,8 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      additional_contexts:
+        ai-models: ../ai-models
     container_name: summary-buddy-backend-dev
     env_file:
       - ../.env
@@ -21,10 +23,21 @@ services:
       AWS_SECRET_ACCESS_KEY: ${AWS_SECRET_ACCESS_KEY:-minioadmin}
       PGVECTOR_COLLECTION_NAME: ${PGVECTOR_COLLECTION_NAME:-summary_buddy}
       CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:3000}
+      # AI models: local Ollama (ai-models project) unless ../.env says otherwise.
+      # For a hosted provider, set LLM_BASE_URL= (empty) in ../.env.
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+      LLM_BASE_URL: ${LLM_BASE_URL-http://ollama:11434}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-ollama}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+      EMBEDDING_BASE_URL: ${EMBEDDING_BASE_URL-http://ollama:11434}
+      # Live-edit ai-models without rebuilding (takes precedence over the installed copy)
+      PYTHONPATH: /opt/ai-models
     ports:
       - "5000:5000"
     volumes:
       - .:/app
+      - ../ai-models/ai_models:/opt/ai-models/ai_models
     networks:
       - summary-buddy-network
     command: python -m app.main

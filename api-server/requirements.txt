@@ -15,14 +15,12 @@ pypdf==4.0.1
 
 # Vector Database & Embeddings
 pgvector==0.2.5
-langchain==0.1.20
-langchain-community==0.0.38
-langchain-openai==0.0.8
-langchain-text-splitters==0.0.2
+langchain-community>=0.4.2,<0.5
+langchain-text-splitters>=1.2,<2
 
-# LLM & OpenAI
-openai==1.10.0
-httpx==0.27.2
+# Chat and embedding models come from the sibling ai-models project
+# (LangChain + provider packages). The Dockerfile installs it from ../ai-models;
+# locally, `uv sync` installs it via [tool.uv.sources] in pyproject.toml.
 
 # Production Server
 gunicorn==21.2.0
@@ -38,7 +36,7 @@ boto3==1.34.7
 python-logging-loki==0.3.1
 
 # Type Hints
-pydantic==2.5.2
+pydantic>=2.7
 
 # Testing
 pytest==7.4.3

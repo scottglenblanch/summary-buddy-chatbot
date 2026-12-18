@@ -1,28 +1,22 @@
 """
-LLM service - Handle OpenAI API interactions
+LLM service - generate answers with the configured chat model
 """
 
-import os
 from typing import List, Dict, Optional
 import logging
 
-from openai import OpenAI
+from ai_models import create_chat_model
+from langchain_core.messages import HumanMessage, SystemMessage
 
 logger = logging.getLogger(__name__)
 
 
 class LLMService:
-    """Manage OpenAI API interactions"""
+    """Generate answers with the chat model chosen by LLM_PROVIDER / LLM_MODEL (see ai-models)"""
     
     def __init__(self):
         """Initialize LLM service"""
-        api_key = os.environ.get("OPENAI_API_KEY")
-        if not api_key:
-            raise ValueError("OPENAI_API_KEY environment variable not set")
-        
-        self.client = OpenAI(api_key=api_key)
-        self.model = "gpt-4o-mini"  # Using cheaper mini model
-        self.temperature = 0.3  # Lower temperature for consistent answers
+        self.chat_model = create_chat_model()
     
     def generate_answer(
         self,
@@ -31,7 +25,7 @@ class LLMService:
         system_prompt: Optional[str] = None
     ) -> str:
         """
-        Generate answer using OpenAI API with context
+        Generate an answer to the question from the retrieved context
         
         Args:
             question: User's question
@@ -60,18 +54,15 @@ Please provide a helpful answer based on the context above."""
             
             logger.debug(f"Generating answer for question: {question[:50]}...")
             
-            response = self.client.chat.completions.create(
-                model=self.model,
-                messages=[
-                    {"role": "system", "content": system_prompt},
-                    {"role": "user", "content": user_message}
-                ],
-                temperature=self.temperature,
-                max_tokens=500
-            )
+            response = self.chat_model.invoke([
+                SystemMessage(content=system_prompt),
+                HumanMessage(content=user_message),
+            ])
             
-            answer = response.choices[0].message.content
-            logger.debug(f"Generated answer (tokens: {response.usage.total_tokens})")
+            # .text joins the text blocks (some providers also return thinking blocks)
+            answer = response.text
+            usage = response.usage_metadata or {}
+            logger.debug(f"Generated answer (tokens: {usage.get('total_tokens', 'unknown')})")
             
             return answer
         
