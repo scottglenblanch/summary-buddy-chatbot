@@ -1,8 +1,5 @@
 {
-  "$schema": "./.nx/installation/node_modules/nx/schemas/nx-schema.json",
-  "installation": {
-    "version": "23.0.1"
-  },
-  "defaultBase": "master",
+  "$schema": "./node_modules/nx/schemas/nx-schema.json",
+  "defaultBase": "main",
   "analytics": false
 }
