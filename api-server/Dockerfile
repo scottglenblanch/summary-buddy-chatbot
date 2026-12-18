@@ -10,9 +10,14 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
+# Shared ai-models package (sibling nx project, passed in by compose as the
+# "ai-models" build context)
+COPY --from=ai-models pyproject.toml /opt/ai-models/pyproject.toml
+COPY --from=ai-models ai_models /opt/ai-models/ai_models
+
 # Copy requirements and install Python dependencies
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir /opt/ai-models -r requirements.txt
 
 # Copy application code
 COPY app ./app

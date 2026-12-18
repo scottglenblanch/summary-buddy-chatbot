@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ai-models"
+version = "0.1.0"
+description = "Chat and embedding models for Summary Buddy, chosen from environment variables (via LangChain)"
+requires-python = ">=3.11"
+license = {text = "MIT"}
+dependencies = [
+    "langchain>=1.7,<2",
+    "langchain-core>=1.9,<2",
+    "langchain-openai>=1.8,<2",
+    "langchain-anthropic>=1.9,<2",
+    "langchain-ollama>=1.2,<2",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+]
+
+[tool.setuptools]
+packages = ["ai_models"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

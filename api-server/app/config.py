@@ -54,8 +54,8 @@ class Config:
     # File uploads (default 500MB; override with MAX_UPLOAD_MB)
     MAX_CONTENT_LENGTH = int(os.environ.get("MAX_UPLOAD_MB", 500)) * 1024 * 1024
     
-    # OpenAI
-    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY", "")
+    # Chat and embedding models are configured by LLM_* / EMBEDDING_* variables
+    # and read directly by the ai-models package (see ai-models/README.md).
     
     # AWS
     AWS_REGION = os.environ.get("AWS_REGION", "us-east-1")
@@ -115,11 +115,7 @@ class ProductionConfig(Config):
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL")
     if not SQLALCHEMY_DATABASE_URI:
         raise ValueError("DATABASE_URL environment variable must be set in production")
-    
-    # Production OpenAI key
-    OPENAI_API_KEY = os.environ.get("OPENAI_API_KEY")
-    if not OPENAI_API_KEY:
-        raise ValueError("OPENAI_API_KEY environment variable must be set in production")
+
 
 
 # Config mapping

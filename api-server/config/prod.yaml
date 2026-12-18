@@ -12,8 +12,14 @@ DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@postgres:5432/summary_buddy_c
 # CORS
 CORS_ORIGINS: https://your-production-domain.com
 
-# OpenAI API
-OPENAI_API_KEY: ${OPENAI_API_KEY}
+# AI models (see ai-models/README.md).
+# API keys for hosted providers (OPENAI_API_KEY, ANTHROPIC_API_KEY) go in .env, not here.
+LLM_PROVIDER: openai
+LLM_MODEL: gpt-4o-mini
+LLM_TEMPERATURE: "0.3"
+LLM_MAX_TOKENS: "500"
+EMBEDDING_PROVIDER: openai
+EMBEDDING_MODEL: text-embedding-3-large
 
 # AWS Configuration
 AWS_REGION: us-east-1

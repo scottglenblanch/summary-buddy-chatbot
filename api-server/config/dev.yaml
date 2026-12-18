@@ -12,8 +12,15 @@ DATABASE_URL: postgresql://postgres:${DB_PASSWORD}@localhost:5432/summary_buddy_
 # CORS
 CORS_ORIGINS: http://localhost:3000
 
-# OpenAI API
-OPENAI_API_KEY: ${OPENAI_API_KEY}
+# AI models (see ai-models/README.md). Defaults to local Ollama; run `nx run ai-models:up`.
+# API keys for hosted providers (OPENAI_API_KEY, ANTHROPIC_API_KEY) go in .env, not here.
+# Optional tuning (LLM_TEMPERATURE, LLM_MAX_TOKENS) also goes in .env.
+LLM_PROVIDER: ollama
+LLM_MODEL: llama3.2
+LLM_BASE_URL: http://localhost:11434
+EMBEDDING_PROVIDER: ollama
+EMBEDDING_MODEL: nomic-embed-text
+EMBEDDING_BASE_URL: http://localhost:11434
 
 # AWS Configuration
 AWS_REGION: us-east-1

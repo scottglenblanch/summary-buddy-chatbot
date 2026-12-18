@@ -1,0 +1,32 @@
+{
+  "name": "ai-models",
+  "sourceRoot": "ai-models/ai_models",
+  "projectType": "library",
+  "targets": {
+    "install": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "ai-models",
+        "command": "uv python install 3.12 && uv sync"
+      }
+    },
+    "test": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "ai-models",
+        "command": "uv run pytest"
+      }
+    },
+    "up": {
+      "executor": "nx:run-commands",
+      "cache": false,
+      "options": {
+        "cwd": "ai-models",
+        "command": "docker compose --env-file ../.env -f compose.dev.yml up -d"
+      }
+    }
+  },
+  "tags": []
+}

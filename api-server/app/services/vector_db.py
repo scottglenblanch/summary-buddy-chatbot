@@ -6,8 +6,8 @@ import os
 from typing import List, Dict
 import logging
 
+from ai_models import create_embeddings, load_embedding_settings
 from langchain_community.vectorstores.pgvector import PGVector
-from langchain_openai import OpenAIEmbeddings
 from langchain_core.documents import Document
 from sqlalchemy import create_engine, text
 
@@ -19,18 +19,16 @@ class VectorDBService:
     
     def __init__(self):
         """Initialize vector database service"""
-        self.collection_name = os.environ.get("PGVECTOR_COLLECTION_NAME", "summary_buddy")
+        # Embedding model, chosen by EMBEDDING_PROVIDER / EMBEDDING_MODEL (see ai-models)
+        embedding_settings = load_embedding_settings()
+        self.embeddings = create_embeddings(embedding_settings)
+
+        # Vectors from different embedding models can't be compared, so each
+        # embedding model gets its own collection. Switching models starts an
+        # empty collection; re-upload documents to fill it.
+        base_name = os.environ.get("PGVECTOR_COLLECTION_NAME", "summary_buddy")
+        self.collection_name = f"{base_name}__{embedding_settings.slug}"
         self.connection_string = self._build_connection_string()
-        
-        # Initialize embeddings
-        api_key = os.environ.get("OPENAI_API_KEY")
-        if not api_key:
-            raise ValueError("OPENAI_API_KEY environment variable not set")
-        
-        self.embeddings = OpenAIEmbeddings(
-            api_key=api_key,
-            model="text-embedding-3-large"
-        )
         
         self.vector_db = None
     

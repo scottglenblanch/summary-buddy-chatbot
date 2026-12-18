@@ -1,0 +1,54 @@
+# Local AI models - development (Ollama)
+# Run from this folder: docker compose --env-file ../.env -f compose.dev.yml up -d
+#
+# `ollama` serves the models; `ollama-pull` downloads the models named in ../.env
+# (when their provider is ollama) and then exits. Downloads persist in a volume,
+# so later runs start immediately.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: summary-buddy-ollama-dev
+    ports:
+      - "11434:11434"
+    volumes:
+      - ollama_data_dev:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - summary-buddy-network
+    # With an NVIDIA GPU (and the NVIDIA container toolkit), uncomment for much faster answers:
+    # gpus: all
+
+  ollama-pull:
+    image: ollama/ollama:latest
+    container_name: summary-buddy-ollama-pull-dev
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+      LLM_PROVIDER: ${LLM_PROVIDER:-ollama}
+      LLM_MODEL: ${LLM_MODEL:-llama3.2}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-ollama}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-nomic-embed-text}
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        if [ "$$LLM_PROVIDER" = "ollama" ]; then ollama pull "$$LLM_MODEL"; fi
+        if [ "$$EMBEDDING_PROVIDER" = "ollama" ]; then ollama pull "$$EMBEDDING_MODEL"; fi
+        echo "Models ready."
+    restart: "no"
+    networks:
+      - summary-buddy-network
+
+volumes:
+  ollama_data_dev:
+    driver: local
+
+networks:
+  summary-buddy-network:
+    external: true
